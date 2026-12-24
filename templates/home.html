@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+
+{% block title %}Home | CrossFit Cherry Creek{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="cf-hero">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="cf-hero-tag">CrossFit Cherry Creek</span>
+                <h1 class="mb-3">Train Harder.<br>Track Progress.<br>Get Stronger.</h1>
+                <p class="lead text-white-50 mb-4">
+                    A centralized gym management platform for programs, class reservations,
+                    attendance, structured workouts, and measurable fitness progress.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'program_list' %}" class="btn btn-danger btn-lg px-4 fw-bold">
+                        Explore Programs
+                    </a>
+                    <a href="{% url 'schedule_list' %}" class="btn btn-outline-light btn-lg px-4">
+                        View Schedule
+                    </a>
+                    {% if not user.is_authenticated %}
+                        <a href="{% url 'register' %}" class="btn btn-light btn-lg px-4 fw-semibold">
+                            Registration Now
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="cf-hero-stats">
+                    <div class="row g-3 text-center">
+                        <div class="col-4">
+                            <div class="cf-stat-number">{{ program_count }}</div>
+                            <div class="small text-white-50">Active Programs</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="cf-stat-number">{{ trainer_count }}</div>
+                            <div class="small text-white-50">Expert Trainers</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="cf-stat-number">{{ class_count }}</div>
+                            <div class="small text-white-50">Upcoming Featured</div>
+                        </div>
+                    </div>
+                    <hr class="border-secondary my-4">
+                    <div class="small text-white-50">
+                        {% if user.is_authenticated %}
+                            Welcome back, <strong class="text-white">{{ user.get_full_name|default:user.username }}</strong>!
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <a href="{% url 'reservation_list' %}" class="btn btn-danger btn-sm">Book Class</a>
+                                <a href="{% url 'workout_list' %}" class="btn btn-outline-light btn-sm">My Workouts</a>
+                                <a href="{% url 'progress_list' %}" class="btn btn-outline-light btn-sm">Log Progress</a>
+                            </div>
+                        {% else %}
+                            Create a free member account to reserve classes, follow workout plans,
+                            track attendance, and monitor your fitness milestones.
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Programs -->
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+        <div>
+            <span class="text-danger fw-bold small text-uppercase">Programs</span>
+            <h2 class="fw-bold mb-0">Featured Fitness Programs</h2>
+        </div>
+        <a href="{% url 'program_list' %}" class="btn btn-outline-dark btn-sm">View All Programs &rarr;</a>
+    </div>
+
+    <div class="row g-4">
+        {% for program in featured_programs %}
+            <div class="col-md-4">
+                <div class="cf-card cf-card-hover h-100 p-4 d-flex flex-column">
+                    <span class="badge bg-danger align-self-start mb-3">{{ program.get_difficulty_display }}</span>
+                    <h4 class="fw-bold">{{ program.title }}</h4>
+                    <p class="text-muted flex-grow-1">{{ program.description|truncatewords:22 }}</p>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="small fw-semibold">{{ program.duration_weeks }} Weeks</span>
+                        <a href="{% url 'program_detail' program.pk %}" class="text-danger fw-bold text-decoration-none small">
+                            Details &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="cf-card p-4 text-center text-muted">
+                    No active fitness programs have been published yet.
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Upcoming Classes -->
+<section class="bg-white py-5 border-top border-bottom">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+            <div>
+                <span class="text-danger fw-bold small text-uppercase">Schedule</span>
+                <h2 class="fw-bold mb-0">Upcoming Classes</h2>
+            </div>
+            <a href="{% url 'schedule_list' %}" class="btn btn-outline-dark btn-sm">Full Schedule &rarr;</a>
+        </div>
+
+        <div class="row g-4">
+            {% for schedule in upcoming_classes %}
+                <div class="col-md-4">
+                    <div class="cf-card cf-card-hover h-100 p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-dark">{{ schedule.class_date|date:"d M Y" }}</span>
+                            <span class="small text-muted">{{ schedule.start_time|time:"h:i A" }}</span>
+                        </div>
+                        <h5 class="fw-bold mb-1">{{ schedule.class_name }}</h5>
+                        <p class="small text-muted mb-3">Coach: {{ schedule.display_instructor }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small fw-semibold">{{ schedule.active_bookings }} / {{ schedule.capacity }} booked</span>
+                            <a href="{% url 'schedule_detail' schedule.pk %}" class="btn btn-sm btn-danger">View</a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="cf-card p-4 text-center text-muted">
+                        No upcoming classes scheduled right now. Check back soon!
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Trainers Highlight -->
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+        <div>
+            <span class="text-danger fw-bold small text-uppercase">Coaching Team</span>
+            <h2 class="fw-bold mb-0">Meet Our Trainers</h2>
+        </div>
+        <a href="{% url 'trainer_list' %}" class="btn btn-outline-dark btn-sm">All Trainers &rarr;</a>
+    </div>
+
+    <div class="row g-4">
+        {% for trainer in featured_trainers %}
+            <div class="col-md-4">
+                <div class="cf-card cf-card-hover h-100 p-4">
+                    <span class="badge bg-danger mb-2">{{ trainer.specialization }}</span>
+                    <h4 class="fw-bold mb-1">{{ trainer.trainer_name }}</h4>
+                    <p class="small text-muted mb-2">{{ trainer.experience_years }} Years Experience</p>
+                    <p class="text-muted small mb-3">{{ trainer.bio|default:"Dedicated CrossFit coach focused on safe, measurable progress."|truncatewords:18 }}</p>
+                    <a href="{% url 'trainer_detail' trainer.pk %}" class="text-danger fw-bold text-decoration-none small">
+                        View Coach Profile &rarr;
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="cf-card p-4 text-center text-muted">
+                    No active trainer profiles are listed yet.
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

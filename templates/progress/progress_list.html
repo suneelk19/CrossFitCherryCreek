@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}My Fitness Progress | CrossFit Cherry Creek{% endblock %}
+
+{% block content %}
+<div class="cf-page-header">
+    <div class="container">
+        <h1 class="mb-1">My Fitness Progress</h1>
+        <p class="text-white-50 mb-0">Log measurements, track trends over time, and edit or delete past entries.</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="cf-summary-card text-center">
+                <div class="small text-muted fw-semibold">Total Entries</div>
+                <div class="fs-2 fw-bold text-dark">{{ total_entries }}</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="cf-summary-card text-center">
+                <div class="small text-muted fw-semibold">Latest Weight</div>
+                <div class="fs-2 fw-bold text-danger">
+                    {% if latest_record %}{{ latest_record.weight }} kg{% else %}--{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="cf-summary-card text-center">
+                <div class="small text-muted fw-semibold">Weight Change</div>
+                <div class="fs-2 fw-bold {% if weight_change is not None and weight_change < 0 %}text-success{% elif weight_change is not None and weight_change > 0 %}text-warning{% else %}text-dark{% endif %}">
+                    {% if weight_change is not None %}{% if weight_change > 0 %}+{% endif %}{{ weight_change }} kg{% else %}--{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="cf-summary-card text-center">
+                <div class="small text-muted fw-semibold">Latest Body Fat</div>
+                <div class="fs-2 fw-bold text-dark">
+                    {% if latest_record and latest_record.body_fat_percentage %}{{ latest_record.body_fat_percentage }}%{% else %}--{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if total_entries > 0 %}
+        <!-- Visual Progress Chart -->
+        <div class="cf-card p-4 mb-4">
+            <h4 class="fw-bold mb-3">Progress Trend</h4>
+            <div style="position: relative; height: 280px;">
+                <canvas id="progressChart"></canvas>
+            </div>
+        </div>
+        {{ chart_data|json_script:"progress-chart-data" }}
+    {% endif %}
+
+    <!-- Progress Entry Form -->
+    <div class="cf-card p-4 mb-4">
+        <h4 class="fw-bold mb-3">Add New Progress Entry</h4>
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="row g-3">
+                {% for field in form %}
+                    <div class="col-md-{% if field.name == 'notes' %}12{% else %}4{% endif %}">
+                        <label class="form-label fw-semibold" for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <small class="text-danger d-block">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-danger px-4 fw-bold mt-3">
+                Save Progress
+            </button>
+        </form>
+    </div>
+
+    <!-- Progress History -->
+    <div class="cf-card p-4">
+        <h4 class="fw-bold mb-3">Progress History</h4>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Date</th>
+                        <th>Weight (kg)</th>
+                        <th>Body Fat (%)</th>
+                        <th>Notes</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in progress_records %}
+                        <tr>
+                            <td>{{ record.recorded_date|date:"d M Y" }}</td>
+                            <td class="fw-semibold">{{ record.weight }}</td>
+                            <td>{{ record.body_fat_percentage|default:"--" }}</td>
+                            <td class="text-muted">{{ record.notes|default:"--" }}</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{% url 'edit_progress' record.pk %}" class="btn btn-sm btn-outline-dark">Edit</a>
+                                    <form method="POST"
+                                          action="{% url 'delete_progress' record.pk %}"
+                                          data-confirm="Delete this progress record?">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                No progress records found. Add your first fitness progress above!
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if total_entries > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const dataEl = document.getElementById('progress-chart-data');
+    const canvas = document.getElementById('progressChart');
+    if (!dataEl || !canvas || typeof Chart === 'undefined') return;
+
+    const payload = JSON.parse(dataEl.textContent);
+    new Chart(canvas, {
+        type: 'line',
+        data: {
+            labels: payload.labels,
+            datasets: [
+                {
+                    label: 'Weight (kg)',
+                    data: payload.weights,
+                    borderColor: '#dc2626',
+                    backgroundColor: 'rgba(220, 38, 38, 0.12)',
+                    tension: 0.3,
+                    fill: true,
+                    yAxisID: 'y',
+                },
+                {
+                    label: 'Body Fat (%)',
+                    data: payload.bodyFat,
+                    borderColor: '#1f2937',
+                    backgroundColor: 'rgba(31, 41, 55, 0.08)',
+                    tension: 0.3,
+                    spanGaps: true,
+                    yAxisID: 'y1',
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+                y: { position: 'left', title: { display: true, text: 'Weight (kg)' } },
+                y1: { position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Body Fat (%)' } }
+            }
+        }
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit{% else %}Create{% endif %} Workout Plan | CrossFit Cherry Creek{% endblock %}
+
+{% block content %}
+<div class="cf-page-header">
+    <div class="container">
+        <a href="{% url 'workout_list' %}" class="text-white-50 text-decoration-none small">&larr; Back to Workout Plans</a>
+        <h1 class="mt-2 mb-0">{% if is_edit %}Edit Workout Plan{% else %}Create Workout Plan{% endif %}</h1>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="cf-card p-4 mb-4">
+            <h4 class="fw-bold mb-3">Plan Details</h4>
+            <div class="row g-3">
+                {% for field in form %}
+                    <div class="col-md-{% if field.name == 'description' %}12{% else %}6{% endif %}">
+                        {% if field.field.widget.input_type == 'checkbox' %}
+                            <div class="form-check mt-4">
+                                {{ field }}
+                                <label class="form-check-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            </div>
+                        {% else %}
+                            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                        {% endif %}
+                        {% if field.help_text %}
+                            <div class="form-text">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <small class="text-danger d-block">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="cf-card p-4 mb-4">
+            <h4 class="fw-bold mb-3">Exercises</h4>
+            {{ formset.management_form }}
+            {% if formset.non_form_errors %}
+                <div class="alert alert-danger">{{ formset.non_form_errors }}</div>
+            {% endif %}
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 80px;">Order</th>
+                            <th>Exercise Name</th>
+                            <th style="width: 90px;">Sets</th>
+                            <th style="width: 120px;">Reps</th>
+                            <th style="width: 100px;">Rest (s)</th>
+                            <th>Notes</th>
+                            {% if is_edit %}<th>Remove</th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ex_form in formset %}
+                            <tr>
+                                {{ ex_form.id }}
+                                <td>{{ ex_form.order }}</td>
+                                <td>
+                                    {{ ex_form.exercise_name }}
+                                    {% for err in ex_form.exercise_name.errors %}<small class="text-danger d-block">{{ err }}</small>{% endfor %}
+                                </td>
+                                <td>{{ ex_form.sets }}</td>
+                                <td>{{ ex_form.reps }}</td>
+                                <td>{{ ex_form.rest_seconds }}</td>
+                                <td>{{ ex_form.notes }}</td>
+                                {% if is_edit %}<td class="text-center">{{ ex_form.DELETE }}</td>{% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger px-4 fw-bold">
+                {% if is_edit %}Save Changes{% else %}Create Workout Plan{% endif %}
+            </button>
+            <a href="{% url 'workout_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Class Schedule | CrossFit Cherry Creek{% endblock %}
+
+{% block content %}
+<div class="cf-page-header">
+    <div class="container">
+        <h1 class="mb-1">Upcoming Class Schedules</h1>
+        <p class="text-white-50 mb-0">Filter classes by program or trainer and reserve your spot.</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <!-- Filter Bar -->
+    <form method="GET" class="cf-card p-3 mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold mb-1" for="filter_program">Program</label>
+                <select name="program" id="filter_program" class="form-select">
+                    <option value="">All Programs</option>
+                    {% for p in programs %}
+                        <option value="{{ p.id }}" {% if selected_program == p.id|stringformat:"s" %}selected{% endif %}>{{ p.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold mb-1" for="filter_trainer">Trainer</label>
+                <select name="trainer" id="filter_trainer" class="form-select">
+                    <option value="">All Trainers</option>
+                    {% for t in trainers %}
+                        <option value="{{ t.id }}" {% if selected_trainer == t.id|stringformat:"s" %}selected{% endif %}>{{ t.trainer_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-danger w-100 fw-semibold">Filter</button>
+                <a href="{% url 'schedule_list' %}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-4">
+        {% for schedule in schedules %}
+            <div class="col-md-6 col-lg-4">
+                <div class="cf-card cf-card-hover h-100 p-4 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-dark">{{ schedule.class_date|date:"d M Y" }}</span>
+                        <span class="small fw-semibold text-danger">{{ schedule.booked_count }} / {{ schedule.capacity }} booked</span>
+                    </div>
+                    <h4 class="fw-bold mb-1">{{ schedule.class_name }}</h4>
+                    <p class="small text-muted mb-2">
+                        <strong>Coach:</strong> {{ schedule.display_instructor }}
+                    </p>
+                    <p class="small text-muted mb-2">
+                        <strong>Time:</strong> {{ schedule.start_time|time:"h:i A" }} - {{ schedule.end_time|time:"h:i A" }}
+                    </p>
+                    {% if schedule.program %}
+                        <span class="badge bg-light text-dark border align-self-start mb-2">{{ schedule.program.title }}</span>
+                    {% endif %}
+                    <p class="text-muted small flex-grow-1">{{ schedule.description|truncatewords:20 }}</p>
+                    <a href="{% url 'schedule_detail' schedule.pk %}" class="btn btn-outline-danger w-100 mt-3 fw-semibold">
+                        View Class Details
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="cf-card p-5 text-center text-muted">
+                    No upcoming classes match your filters right now.
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Attendance | {{ schedule.class_name }}{% endblock %}
+
+{% block content %}
+<div class="cf-page-header">
+    <div class="container">
+        <a href="{% url 'trainer_dashboard' %}" class="text-white-50 text-decoration-none small">&larr; Back to Trainer Hub</a>
+        <h1 class="mt-2 mb-1">Attendance: {{ schedule.class_name }}</h1>
+        <p class="text-white-50 mb-0">{{ schedule.class_date|date:"d M Y" }} &bull; {{ schedule.start_time|time:"h:i A" }} - {{ schedule.end_time|time:"h:i A" }}</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="cf-card p-4">
+        {% if rows %}
+            <form method="POST">
+                {% csrf_token %}
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Member</th>
+                                <th style="width: 180px;">Status</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                                <tr>
+                                    <td class="fw-semibold">
+                                        {{ row.reservation.member.get_full_name|default:row.reservation.member.username }}
+                                        <div class="small text-muted">@{{ row.reservation.member.username }}</div>
+                                    </td>
+                                    <td>
+                                        <select name="status_{{ row.reservation.member_id }}" class="form-select">
+                                            <option value="">-- Not Marked --</option>
+                                            <option value="Present" {% if row.attendance and row.attendance.status == 'Present' %}selected{% endif %}>Present</option>
+                                            <option value="Absent" {% if row.attendance and row.attendance.status == 'Absent' %}selected{% endif %}>Absent</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="text"
+                                               name="notes_{{ row.reservation.member_id }}"
+                                               class="form-control"
+                                               value="{% if row.attendance %}{{ row.attendance.notes }}{% endif %}"
+                                               placeholder="Optional note...">
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <button type="submit" class="btn btn-danger px-4 fw-bold mt-2">Save Attendance</button>
+            </form>
+        {% else %}
+            <p class="text-muted text-center py-4 mb-0">No active reservations found for this class session.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

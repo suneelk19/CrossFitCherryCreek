@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile | CrossFit Cherry Creek{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="profile-wrapper">
+    <div class="container">
+
+        <!-- Profile Banner -->
+        <div class="profile-banner">
+            <div class="profile-avatar">
+                {{ request.user.first_name|default:request.user.username|first|upper }}
+            </div>
+            <div class="profile-banner-info">
+                <span class="profile-tag">CROSSFIT CHERRY CREEK MEMBER</span>
+                <h1>{{ request.user.get_full_name|default:request.user.username }}</h1>
+                <p>Manage your personal details, membership status, and fitness shortcuts.</p>
+            </div>
+            <div class="profile-member-badge">
+                <span>●</span>
+                {% if is_trainer_user %}TRAINER &amp; MEMBER{% else %}MEMBER ACCOUNT{% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="row g-3 mt-2">
+            <div class="col-md-4">
+                <a href="{% url 'my_reservations' %}" class="text-decoration-none text-dark">
+                    <div class="cf-summary-card h-100">
+                        <div class="small text-muted fw-semibold">Active Reservations</div>
+                        <div class="fs-3 fw-bold text-danger">{{ active_reservations_count }}</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'my_attendance' %}" class="text-decoration-none text-dark">
+                    <div class="cf-summary-card h-100">
+                        <div class="small text-muted fw-semibold">Sessions Present</div>
+                        <div class="fs-3 fw-bold text-success">{{ present_count }}</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'workout_list' %}" class="text-decoration-none text-dark">
+                    <div class="cf-summary-card h-100">
+                        <div class="small text-muted fw-semibold">Available Workouts</div>
+                        <div class="fs-3 fw-bold text-dark">{{ workout_plans_count }}</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Profile Content -->
+        <div class="row g-4 mt-2">
+
+            <!-- Left Column: Account & Membership -->
+            <div class="col-lg-4 d-flex flex-column gap-4">
+
+                <div class="profile-card">
+                    <div class="profile-card-heading">
+                        <div>
+                            <h4>Membership Plan</h4>
+                            <p>Your current gym membership.</p>
+                        </div>
+                        <span>01</span>
+                    </div>
+
+                    {% if profile.membership_plan %}
+                        <div class="membership-plan-name">{{ profile.membership_plan.name }}</div>
+                        <div class="profile-info-item">
+                            <label>Plan Type</label>
+                            <p>{{ profile.membership_plan.plan_type }} ({{ profile.membership_plan.duration_days }} days)</p>
+                        </div>
+                        <div class="profile-info-item">
+                            <label>Start Date</label>
+                            <p>{{ profile.membership_start|date:"d M Y"|default:"Not set" }}</p>
+                        </div>
+                        <div class="profile-info-item">
+                            <label>End Date</label>
+                            <p>{{ profile.membership_end|date:"d M Y"|default:"Not set" }}</p>
+                        </div>
+                        <div class="profile-info-item mb-0">
+                            <label>Status</label>
+                            {% if profile.is_membership_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive / Expired</span>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="membership-empty">
+                            <h5>No Active Plan</h5>
+                            <p>Contact the front desk or gym administrator to assign a membership plan.</p>
+                            <span>Available plans: {{ membership_plans.count }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="profile-card">
+                    <div class="profile-card-heading">
+                        <div>
+                            <h4>Account Summary</h4>
+                            <p>Security &amp; account status.</p>
+                        </div>
+                        <span>02</span>
+                    </div>
+                    <div class="profile-info-item">
+                        <label>Username</label>
+                        <p>{{ request.user.username }}</p>
+                    </div>
+                    <div class="profile-info-item">
+                        <label>Member Since</label>
+                        <p>{{ request.user.date_joined|date:"d M Y" }}</p>
+                    </div>
+                    <a href="{% url 'password_change' %}" class="btn btn-outline-danger btn-sm w-100 fw-semibold">
+                        Change Password
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Editable Form -->
+            <div class="col-lg-8">
+                <div class="profile-card">
+                    <div class="profile-card-heading">
+                        <div>
+                            <h4>Personal &amp; Account Information</h4>
+                            <p>Update your details below.</p>
+                        </div>
+                        <span>03</span>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            {% for field in user_form %}
+                                <div class="col-md-6 mb-3">
+                                    <label class="profile-form-label" for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                    </label>
+                                    {{ field }}
+                                    {% for error in field.errors %}
+                                        <small class="text-danger d-block">{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endfor %}
+
+                            {% for field in form %}
+                                <div class="col-md-{% if field.name == 'address' %}12{% else %}6{% endif %} mb-3">
+                                    <label class="profile-form-label" for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                    </label>
+                                    {{ field }}
+                                    {% for error in field.errors %}
+                                        <small class="text-danger d-block">{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        {% if user_form.non_field_errors or form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ user_form.non_field_errors }}
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <button type="submit" class="profile-save-btn">
+                            SAVE CHANGES <span>&rarr;</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

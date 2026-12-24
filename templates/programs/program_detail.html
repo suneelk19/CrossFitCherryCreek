@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ program.title }} | CrossFit Cherry Creek{% endblock %}
+
+{% block content %}
+<div class="cf-page-header">
+    <div class="container">
+        <a href="{% url 'program_list' %}" class="text-white-50 text-decoration-none small">&larr; Back to Programs</a>
+        <div class="mt-2 d-flex align-items-center gap-2 flex-wrap">
+            <span class="badge bg-danger">{{ program.get_difficulty_display }}</span>
+            <span class="badge bg-secondary">{{ program.duration_weeks }} Weeks</span>
+        </div>
+        <h1 class="mt-2 mb-0">{{ program.title }}</h1>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="cf-card p-4 mb-4">
+                <h4 class="fw-bold mb-3">Program Overview</h4>
+                <p class="text-muted mb-0" style="white-space: pre-line;">{{ program.description }}</p>
+            </div>
+
+            <div class="cf-card p-4">
+                <h4 class="fw-bold mb-3">Upcoming Classes</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Class</th>
+                                <th>Instructor</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in upcoming_classes %}
+                                <tr>
+                                    <td class="fw-semibold">{{ s.class_name }}</td>
+                                    <td>{{ s.display_instructor }}</td>
+                                    <td>{{ s.class_date|date:"d M Y" }}</td>
+                                    <td>{{ s.start_time|time:"h:i A" }}</td>
+                                    <td class="text-end">
+                                        <a href="{% url 'schedule_detail' s.pk %}" class="btn btn-sm btn-danger">Details</a>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-3">
+                                        No upcoming classes linked to this program yet.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="cf-card p-4">
+                <h5 class="fw-bold mb-3">General Workout Plans</h5>
+                {% for w in public_workouts %}
+                    <div class="border-bottom pb-3 mb-3">
+                        <h6 class="fw-bold mb-1">{{ w.title }}</h6>
+                        <p class="small text-muted mb-2">{{ w.duration_minutes }} min &bull; {{ w.get_difficulty_display }}</p>
+                        <a href="{% url 'workout_detail' w.pk %}" class="small text-danger fw-bold text-decoration-none">View Plan &rarr;</a>
+                    </div>
+                {% empty %}
+                    <p class="small text-muted mb-0">No general workout plans linked to this program yet.</p>
+                {% endfor %}
+                <a href="{% url 'reservation_list' %}" class="btn btn-danger w-100 mt-3 fw-bold">Book a Class</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Fitness Programs | CrossFit Cherry Creek{% endblock %}
+
+{% block content %}
+<div class="cf-page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3">
+            <div>
+                <h1 class="mb-1">Our Fitness Programs</h1>
+                <p class="text-white-50 mb-0">Structured training programs built for every fitness level.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'program_list' %}" class="btn btn-sm {% if not selected_difficulty %}btn-danger{% else %}btn-outline-light{% endif %}">All</a>
+                <a href="{% url 'program_list' %}?difficulty=Beginner" class="btn btn-sm {% if selected_difficulty == 'Beginner' %}btn-danger{% else %}btn-outline-light{% endif %}">Beginner</a>
+                <a href="{% url 'program_list' %}?difficulty=Intermediate" class="btn btn-sm {% if selected_difficulty == 'Intermediate' %}btn-danger{% else %}btn-outline-light{% endif %}">Intermediate</a>
+                <a href="{% url 'program_list' %}?difficulty=Advanced" class="btn btn-sm {% if selected_difficulty == 'Advanced' %}btn-danger{% else %}btn-outline-light{% endif %}">Advanced</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        {% for program in programs %}
+            <div class="col-md-6 col-lg-4">
+                <div class="cf-card cf-card-hover h-100 p-4 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-danger">{{ program.get_difficulty_display }}</span>
+                        <span class="small text-muted fw-semibold">{{ program.duration_weeks }} Weeks</span>
+                    </div>
+                    <h4 class="fw-bold mb-2">{{ program.title }}</h4>
+                    <p class="text-muted flex-grow-1">{{ program.description|truncatewords:28 }}</p>
+                    <a href="{% url 'program_detail' program.pk %}" class="btn btn-outline-danger w-100 mt-3 fw-semibold">
+                        View Program Details
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="cf-card p-5 text-center text-muted">
+                    No fitness programs match this filter right now.
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

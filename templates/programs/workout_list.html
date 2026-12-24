@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Workout Plans | CrossFit Cherry Creek{% endblock %}
+
+{% block content %}
+<div class="cf-page-header">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h1 class="mb-1">Workout Plans</h1>
+            <p class="text-white-50 mb-0">Structured workouts with sets, repetitions, and coaching notes.</p>
+        </div>
+        {% if can_manage_workouts %}
+            <a href="{% url 'workout_create' %}" class="btn btn-danger fw-bold">+ Create Workout Plan</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        {% for workout in workouts %}
+            <div class="col-md-6 col-lg-4">
+                <div class="cf-card cf-card-hover h-100 p-4 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
+                        <span class="badge bg-danger">{{ workout.get_difficulty_display }}</span>
+                        {% if workout.member %}
+                            <span class="badge bg-dark">Assigned: {{ workout.member.username }}</span>
+                        {% else %}
+                            <span class="badge bg-success">General Plan</span>
+                        {% endif %}
+                    </div>
+                    <h4 class="fw-bold mb-1">{{ workout.title }}</h4>
+                    <p class="small text-muted mb-2">
+                        {% if workout.trainer %}Coach: {{ workout.trainer.trainer_name }} &bull; {% endif %}
+                        {{ workout.duration_minutes }} min
+                    </p>
+                    <p class="text-muted small flex-grow-1">{{ workout.description|truncatewords:22 }}</p>
+                    <a href="{% url 'workout_detail' workout.pk %}" class="btn btn-outline-danger w-100 mt-3 fw-semibold">
+                        View Exercises
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="cf-card p-5 text-center text-muted">
+                    No workout plans available yet.
+                    {% if can_manage_workouts %}
+                        <div class="mt-3">
+                            <a href="{% url 'workout_create' %}" class="btn btn-danger">Create Your First Plan</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ schedule.class_name }} | CrossFit Cherry Creek{% endblock %}
+
+{% block content %}
+<div class="cf-page-header">
+    <div class="container">
+        <a href="{% url 'schedule_list' %}" class="text-white-50 text-decoration-none small">&larr; Back to Schedules</a>
+        <h1 class="mt-2 mb-1">{{ schedule.class_name }}</h1>
+        <p class="text-white-50 mb-0">{{ schedule.class_date|date:"l, d M Y" }} &bull; {{ schedule.start_time|time:"h:i A" }} - {{ schedule.end_time|time:"h:i A" }}</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="cf-card p-4">
+                <h4 class="fw-bold mb-3">Class Details</h4>
+                <p class="text-muted mb-0">{{ schedule.description|default:"Join us for a high-energy coached training session suitable for all levels." }}</p>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="cf-card p-4">
+                <h5 class="fw-bold mb-3">Session Summary</h5>
+                <div class="mb-2">
+                    <span class="text-muted small d-block">Instructor</span>
+                    {% if schedule.trainer %}
+                        <a href="{% url 'trainer_detail' schedule.trainer.pk %}" class="fw-semibold text-decoration-none">{{ schedule.display_instructor }}</a>
+                    {% else %}
+                        <span class="fw-semibold">{{ schedule.display_instructor }}</span>
+                    {% endif %}
+                </div>
+                {% if schedule.program %}
+                    <div class="mb-2">
+                        <span class="text-muted small d-block">Program</span>
+                        <a href="{% url 'program_detail' schedule.program.pk %}" class="fw-semibold text-decoration-none">{{ schedule.program.title }}</a>
+                    </div>
+                {% endif %}
+                <div class="mb-3">
+                    <span class="text-muted small d-block">Spots Available</span>
+                    <span class="fw-bold {% if spots_left == 0 %}text-danger{% else %}text-success{% endif %}">
+                        {{ spots_left }} of {{ schedule.capacity }} remaining
+                    </span>
+                </div>
+
+                {% if schedule.is_past %}
+                    <button class="btn btn-secondary w-100" disabled>Class Completed</button>
+                {% elif already_booked %}
+                    <a href="{% url 'my_reservations' %}" class="btn btn-success w-100 fw-semibold">Already Booked – View</a>
+                {% elif spots_left == 0 %}
+                    <button class="btn btn-secondary w-100" disabled>Class Full</button>
+                {% elif user.is_authenticated %}
+                    <form method="POST" action="{% url 'book_class' schedule.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger w-100 fw-bold">Book This Class</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}?next={% url 'schedule_detail' schedule.id %}" class="btn btn-danger w-100 fw-bold">Login to Book</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

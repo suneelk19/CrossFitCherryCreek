@@ -1,0 +1,99 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account | CrossFit Cherry Creek{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-wrapper">
+
+    <div class="auth-container">
+
+        <div class="auth-banner">
+            <div class="auth-banner-content">
+                <span class="auth-tag">CROSSFIT CHERRY CREEK</span>
+                <h1>YOUR<br>FITNESS.<br>YOUR FUTURE.</h1>
+                <p>Start building a stronger, healthier and more confident version of yourself.</p>
+
+                <div class="auth-feature">
+                    <span>✓</span> Personalized Fitness Programs
+                </div>
+                <div class="auth-feature">
+                    <span>✓</span> Professional Coaching
+                </div>
+                <div class="auth-feature">
+                    <span>✓</span> A Strong Fitness Community
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-form-section">
+
+            <div class="auth-form-box">
+
+                <div class="auth-heading">
+                    <span class="auth-small-title">JOIN OUR COMMUNITY</span>
+                    <h2>Create Account</h2>
+                    <p>Register today and start your fitness journey.</p>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    {% for field in form %}
+
+                        <div class="auth-field">
+
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <div class="auth-help">
+                                    {{ field.help_text|safe }}
+                                </div>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+                    {% endfor %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <button type="submit" class="auth-submit">
+                        CREATE MY ACCOUNT <span>→</span>
+                    </button>
+
+                </form>
+
+                <div class="auth-bottom">
+                    Already have an account?
+                    <a href="{% url 'login' %}">Login Here</a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

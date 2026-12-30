@@ -31,3 +31,11 @@ def home(request):
         'trainer_count': Trainer.objects.filter(is_active=True).count(),
         'class_count': upcoming_classes.count(),
     })
+
+
+def about(request):
+    return render(request, 'about.html')
+
+
+def contact(request):
+    return render(request, 'contact.html')

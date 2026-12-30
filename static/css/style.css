@@ -187,3 +187,99 @@ main,
     background-color: var(--cf-red-dark);
     border-color: var(--cf-red-dark);
 }
+
+
+/* Public Website Pages */
+
+.public-page-banner {
+    background: linear-gradient(135deg, #212529, #343a40);
+    color: white;
+    padding: 65px 15px;
+}
+
+.public-page-banner h1 {
+    color: white;
+    font-size: 42px;
+    font-weight: 700;
+}
+
+.public-page-banner p {
+    color: #dddddd;
+    font-size: 18px;
+}
+
+.contact-information h5 {
+    margin-top: 20px;
+    font-weight: 700;
+}
+
+.contact-information p {
+    color: #666;
+}
+
+footer a {
+    color: inherit;
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+
+    .public-page-banner {
+        padding: 45px 15px;
+    }
+
+    .public-page-banner h1 {
+        font-size: 30px;
+    }
+
+    .public-page-banner p {
+        font-size: 16px;
+    }
+
+}
+
+
+
+/* Navbar alignment */
+@media (min-width: 992px) {
+
+    .cf-navbar .navbar-nav {
+        flex-wrap: nowrap;
+        align-items: center;
+    }
+
+    .cf-navbar .navbar-nav .nav-link {
+        white-space: nowrap;
+        font-size: 13px;
+        padding-left: 7px;
+        padding-right: 7px;
+    }
+
+    .cf-navbar .nav-user-actions {
+        flex-wrap: nowrap;
+        white-space: nowrap;
+        align-items: center;
+    }
+
+    .cf-navbar .nav-user-pill {
+        white-space: nowrap;
+    }
+}
+
+/* Mobile navbar */
+@media (max-width: 991.98px) {
+
+    .cf-navbar .navbar-nav {
+        align-items: flex-start;
+    }
+
+    .cf-navbar .nav-user-actions {
+        flex-wrap: wrap;
+        margin-top: 12px;
+        padding-bottom: 12px;
+    }
+}

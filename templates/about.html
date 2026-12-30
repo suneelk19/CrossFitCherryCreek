@@ -1,0 +1,97 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us | CrossFit Cherry Creek{% endblock %}
+
+{% block content %}
+
+<!-- About Banner -->
+<section class="public-page-banner">
+    <div class="container text-center">
+        <h1>About CrossFit Cherry Creek</h1>
+        <p>Build Strength. Improve Fitness. Become Better.</p>
+    </div>
+</section>
+
+<!-- About Information -->
+<section class="container py-5">
+    <div class="row align-items-center g-4">
+
+        <!-- Gym Image -->
+        
+<div class="col-lg-6">
+    <img src="{% static 'images/gym-about.jpg' %}"
+         class="img-fluid rounded shadow w-100"
+         alt="CrossFit Cherry Creek gym"
+         loading="lazy">
+</div>
+
+
+        <!-- About Content -->
+        <div class="col-lg-6">
+            <h2>Welcome to CrossFit Cherry Creek</h2>
+
+            <p>
+                CrossFit Cherry Creek is a fitness-focused gym
+                dedicated to helping people improve their strength,
+                endurance, flexibility and overall fitness.
+            </p>
+
+            <p>
+                We provide fitness programs, guided training,
+                scheduled workout classes and a supportive
+                environment for members at different fitness levels.
+            </p>
+
+            <h4>Our Mission</h4>
+
+            <p>
+                To encourage healthy lifestyles through regular
+                exercise, professional guidance and consistent
+                fitness improvement.
+            </p>
+
+            <a href="{% url 'program_list' %}"
+               class="btn btn-danger">
+                Explore Fitness Programs
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<!-- Why Choose Us -->
+<section class="bg-light py-5">
+    <div class="container text-center">
+
+        <h2>Why Choose Us?</h2>
+
+        <div class="row g-4 mt-3">
+
+            <div class="col-md-4">
+                <h4>Fitness Programs</h4>
+                <p>
+                    Training programs for different fitness levels.
+                </p>
+            </div>
+
+            <div class="col-md-4">
+                <h4>Professional Trainers</h4>
+                <p>
+                    Guidance and support for your fitness journey.
+                </p>
+            </div>
+
+            <div class="col-md-4">
+                <h4>Flexible Classes</h4>
+                <p>
+                    Explore scheduled classes and reserve your spot.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

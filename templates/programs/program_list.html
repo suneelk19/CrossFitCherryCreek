@@ -1,48 +1,156 @@
+
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Fitness Programs | CrossFit Cherry Creek{% endblock %}
 
 {% block content %}
+
+<!-- Page Header -->
 <div class="cf-page-header">
     <div class="container">
         <div class="d-flex justify-content-between align-items-end flex-wrap gap-3">
+
             <div>
                 <h1 class="mb-1">Our Fitness Programs</h1>
-                <p class="text-white-50 mb-0">Structured training programs built for every fitness level.</p>
+                <p class="text-white-50 mb-0">
+                    Structured training programs built for every fitness level.
+                </p>
             </div>
+
+            <!-- Difficulty Filters -->
             <div class="d-flex flex-wrap gap-2">
-                <a href="{% url 'program_list' %}" class="btn btn-sm {% if not selected_difficulty %}btn-danger{% else %}btn-outline-light{% endif %}">All</a>
-                <a href="{% url 'program_list' %}?difficulty=Beginner" class="btn btn-sm {% if selected_difficulty == 'Beginner' %}btn-danger{% else %}btn-outline-light{% endif %}">Beginner</a>
-                <a href="{% url 'program_list' %}?difficulty=Intermediate" class="btn btn-sm {% if selected_difficulty == 'Intermediate' %}btn-danger{% else %}btn-outline-light{% endif %}">Intermediate</a>
-                <a href="{% url 'program_list' %}?difficulty=Advanced" class="btn btn-sm {% if selected_difficulty == 'Advanced' %}btn-danger{% else %}btn-outline-light{% endif %}">Advanced</a>
+
+                <a href="{% url 'program_list' %}"
+                   class="btn btn-sm {% if not selected_difficulty %}btn-danger{% else %}btn-outline-light{% endif %}">
+                    All
+                </a>
+
+                <a href="{% url 'program_list' %}?difficulty=Beginner"
+                   class="btn btn-sm {% if selected_difficulty == 'Beginner' %}btn-danger{% else %}btn-outline-light{% endif %}">
+                    Beginner
+                </a>
+
+                <a href="{% url 'program_list' %}?difficulty=Intermediate"
+                   class="btn btn-sm {% if selected_difficulty == 'Intermediate' %}btn-danger{% else %}btn-outline-light{% endif %}">
+                    Intermediate
+                </a>
+
+                <a href="{% url 'program_list' %}?difficulty=Advanced"
+                   class="btn btn-sm {% if selected_difficulty == 'Advanced' %}btn-danger{% else %}btn-outline-light{% endif %}">
+                    Advanced
+                </a>
+
             </div>
+
         </div>
     </div>
 </div>
 
-<div class="container pb-5">
-    <div class="row g-4">
-        {% for program in programs %}
-            <div class="col-md-6 col-lg-4">
-                <div class="cf-card cf-card-hover h-100 p-4 d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span class="badge bg-danger">{{ program.get_difficulty_display }}</span>
-                        <span class="small text-muted fw-semibold">{{ program.duration_weeks }} Weeks</span>
-                    </div>
-                    <h4 class="fw-bold mb-2">{{ program.title }}</h4>
-                    <p class="text-muted flex-grow-1">{{ program.description|truncatewords:28 }}</p>
-                    <a href="{% url 'program_detail' program.pk %}" class="btn btn-outline-danger w-100 mt-3 fw-semibold">
-                        View Program Details
-                    </a>
-                </div>
-            </div>
-        {% empty %}
-            <div class="col-12">
-                <div class="cf-card p-5 text-center text-muted">
-                    No fitness programs match this filter right now.
-                </div>
-            </div>
-        {% endfor %}
+
+<!-- Fitness Training Introduction -->
+<section class="container py-5">
+
+    <div class="row align-items-center g-4">
+
+        <div class="col-lg-5">
+
+            <img src="{% static 'images/fitness-training.jpg' %}"
+                 class="img-fluid rounded shadow w-100"
+                 alt="CrossFit fitness training"
+                 loading="lazy">
+
+        </div>
+
+        <div class="col-lg-7">
+
+            <span class="text-danger fw-bold small text-uppercase">
+                Our Training Approach
+            </span>
+
+            <h2 class="fw-bold mt-2">
+                Find the Right Fitness Program for You
+            </h2>
+
+            <p class="text-muted">
+                Our structured fitness programs are designed to support
+                members at different fitness levels.
+            </p>
+
+            <p class="text-muted">
+                Whether you are beginning your fitness journey or
+                improving your strength and conditioning, explore
+                our available programs and choose the right training path.
+            </p>
+
+        </div>
+
     </div>
-</div>
+
+</section>
+
+
+<!-- Available Fitness Programs -->
+<section class="container pb-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Available Fitness Programs</h2>
+        <p class="text-muted">
+            Explore our programs and view their training details.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        {% for program in programs %}
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="cf-card cf-card-hover h-100 p-4 d-flex flex-column">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <span class="badge bg-danger">
+                        {{ program.get_difficulty_display }}
+                    </span>
+
+                    <span class="small text-muted fw-semibold">
+                        {{ program.duration_weeks }} Weeks
+                    </span>
+
+                </div>
+
+                <h4 class="fw-bold mb-2">
+                    {{ program.title }}
+                </h4>
+
+                <p class="text-muted flex-grow-1">
+                    {{ program.description|truncatewords:28 }}
+                </p>
+
+                <a href="{% url 'program_detail' program.pk %}"
+                   class="btn btn-outline-danger w-100 mt-3 fw-semibold">
+                    View Program Details
+                </a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+
+            <div class="cf-card p-5 text-center text-muted">
+                No fitness programs match this filter right now.
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
 {% endblock %}

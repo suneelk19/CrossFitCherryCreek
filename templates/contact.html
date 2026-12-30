@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us | CrossFit Cherry Creek{% endblock %}
+
+{% block content %}
+
+<section class="public-page-banner">
+    <div class="container text-center">
+        <h1>Contact Us</h1>
+        <p>We are here to help you with your fitness journey.</p>
+    </div>
+</section>
+
+<section class="container py-5">
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+
+            <h2>Get In Touch</h2>
+
+            <p>
+                Contact CrossFit Cherry Creek for information
+                about fitness programs, membership and class reservations.
+            </p>
+
+        
+        
+        
+<div class="contact-information">
+
+    <h5>Gym Address</h5>
+    <p>Ashram Road, Wadaj, Ahmedabad, Gujarat</p>
+
+    <h5>Phone Number</h5>
+    <p>+91 87436 54102</p>
+
+    <h5>Email Address</h5>
+    <p>crossfitcherrycreek@gmail.com</p>
+
+    <h5>Opening Hours</h5>
+    <p>Monday - Saturday:</p>
+    <p>Morning: 5:00 AM – 8:00 AM</p>
+    <p>Evening: 6:00 PM – 9:00 PM</p>
+
+    <p>Sunday: Closed</p>
+
+</div>
+
+
+
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card shadow border-0 p-4">
+
+                <h3>Explore Our Services</h3>
+
+                <p>Want to learn more about our gym?</p>
+
+                <a href="{% url 'program_list' %}"
+                   class="btn btn-danger mb-3">
+                    View Fitness Programs
+                </a>
+
+                <a href="{% url 'schedule_list' %}"
+                   class="btn btn-outline-dark mb-3">
+                    View Class Schedules
+                </a>
+
+                <a href="{% url 'trainer_list' %}"
+                   class="btn btn-outline-dark mb-3">
+                    Meet Our Trainers
+                </a>
+
+                <a href="{% url 'reservation_list' %}"
+                   class="btn btn-outline-danger">
+                    Book a Class
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
